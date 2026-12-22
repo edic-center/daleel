@@ -94,7 +94,7 @@ const dig=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/
 const norm=s=>dig(s).replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[.\-_/،,]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
 let S=[],D=[],I=[],J=[],SRC=[],ready=false;const LIMIT=40;
 const v=i=>S[i]||'';
-const nums=r=>[r[2],...r[3].map(x=>x[0])].filter(Boolean);
+const nums=r=>[r[2],...r[3].map(x=>x[0])].filter(Boolean);const pes=r=>r[15]||[];
 const NC=new Set(['تكميلي','ملف رئيسي آخر','رقم الأرشيف في وثائق']);const isCl=x=>!NC.has(v(x[1]));
 function badge(r){if(r[2])return ['on','ملف رئيسي'];if(r[14])return ['off','ملف مقفل'];if(r[3].some(isCl))return ['off','ملفات مقفلة فقط'];return ['nf','بلا ملف ورقي']}
 function card(r){
@@ -105,7 +105,7 @@ function card(r){
  let h=`<div class="c ${cls}"><div class="top"><span class="nm">${esc(r[0])}</span><span class="bd">${bd}</span></div><dl>`;
  h+=`<dt>${r[14]?'رقم الملف المقفل':'رقم الملف'}</dt><dd class="no">${main?esc(main):'<span style="font-size:15px">لا يوجد رقم ملف ورقي مسجل</span>'}</dd>`;
  if(others.length)h+=`<dt>ملفات مرتبطة</dt><dd><div class="chips">${others.map(x=>`<span class="chip">${esc(v(x[1]))} ${esc(x[0])}${v(x[2])?' · '+esc(v(x[2])):''}</span>`).join('')}</div></dd>`;
- h+=`<dt>الرقم الوظيفي</dt><dd>${esc(r[1]||'—')}</dd>`;
+ h+=`<dt>الرقم الوظيفي</dt><dd>${esc(r[1]||'—')}</dd>`;if(pes(r).length)h+=`<dt>أرقام وظيفية سابقة</dt><dd>${esc(pes(r).join('، '))}</dd>`;
  if(!r[14]){
   h+=`<dt>الحالة الوظيفية</dt><dd>${esc(v(r[4])||'—')}</dd>`;
   h+=`<dt>حالة الملف</dt><dd>${esc(r[2]?(v(r[5])||'غير مسجلة'):(r[3].some(isCl)?'ملفات مقفلة فقط':'لا ملف ورقي'))}</dd>`;
@@ -126,7 +126,7 @@ function run(){
  const terms=q.split(' '),out=[];const qd=dig(raw).trim().replace(/\s/g,'');
  for(let i=0;i<D.length;i++){const r=D[i];
   if(isNum){const ns=nums(r);let sc=0;
-   if(ns.some(x=>x===qd))sc=3;else if(r[1]===qd)sc=3;else if(String(r[1]).startsWith(qd))sc=2;else if(ns.some(x=>String(x).startsWith(qd)))sc=1;
+   if(ns.some(x=>x===qd))sc=3;else if(r[1]===qd||pes(r).includes(qd))sc=3;else if(String(r[1]).startsWith(qd)||pes(r).some(x=>x.startsWith(qd)))sc=2;else if(ns.some(x=>String(x).startsWith(qd)))sc=1;
    if(sc)out.push([sc,r])}
   else if(terms.every(w=>I[i].includes(w))||J[i].includes(qn))out.push([I[i].startsWith(terms[0])?2:1,r])}
  out.sort((a,b)=>b[0]-a[0]||(a[1][2]?0:1)-(b[1][2]?0:1));
