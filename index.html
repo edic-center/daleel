@@ -91,7 +91,7 @@ footer span{font-family:Amiri,serif;font-size:16px;color:var(--mute)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dig=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
-const norm=s=>dig(s).replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[.\-_/،,]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
+const norm=s=>dig(s).replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ذ/g,'د').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[.\-_/،,]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
 let S=[],D=[],I=[],J=[],SRC=[],ready=false;const LIMIT=40;
 const v=i=>S[i]||'';
 const nums=r=>[r[2],...r[3].map(x=>x[0])].filter(Boolean);const pes=r=>r[15]||[];
@@ -99,11 +99,14 @@ const NC=new Set(['تكميلي','ملف رئيسي آخر','رقم الأرشي
 function badge(r){if(r[2])return ['on','ملف رئيسي'];if(r[14])return ['off','ملف مقفل'];if(r[3].some(isCl))return ['off','ملفات مقفلة فقط'];return ['nf','بلا ملف ورقي']}
 function card(r){
  const [cls,bd]=badge(r);const fx=r[3];
- const main=r[2]||(r[14]&&fx[0]?fx[0][0]:'');
- const others=(r[2]?fx:fx.slice(r[14]?1:0));
+ const cls_=fx.filter(isCl);
+ const mainLbl=r[2]?'رقم الملف':(cls_.length?'رقم الملف المقفل':'رقم الملف');
+ const main=r[2]||cls_.map(x=>x[0]).join('، ');
+ const others=r[2]?fx:fx.filter(x=>!isCl(x));
  const srcs=SRC.filter((s,i)=>r[12]&(1<<i));
  let h=`<div class="c ${cls}"><div class="top"><span class="nm">${esc(r[0])}</span><span class="bd">${bd}</span></div><dl>`;
- h+=`<dt>${r[14]?'رقم الملف المقفل':'رقم الملف'}</dt><dd class="no">${main?esc(main):'<span style="font-size:15px">لا يوجد رقم ملف ورقي مسجل</span>'}</dd>`;
+ h+=`<dt>${mainLbl}</dt><dd class="no">${main?esc(main):'<span style="font-size:15px">لا يوجد رقم ملف ورقي مسجل</span>'}</dd>`;
+ if(!r[2]&&cls_.length){const pl=[...new Set(cls_.map(x=>[v(x[1]),v(x[2]),v(x[3])].filter(Boolean).join(' · ')))];h+=`<dt>مكان الحفظ</dt><dd>${esc(pl.join('؛ '))}</dd>`}
  if(others.length)h+=`<dt>ملفات مرتبطة</dt><dd><div class="chips">${others.map(x=>`<span class="chip">${esc(v(x[1]))} ${esc(x[0])}${v(x[2])?' · '+esc(v(x[2])):''}</span>`).join('')}</div></dd>`;
  h+=`<dt>الرقم الوظيفي</dt><dd>${esc(r[1]||'—')}</dd>`;if(pes(r).length)h+=`<dt>أرقام وظيفية سابقة</dt><dd>${esc(pes(r).join('، '))}</dd>`;
  if(!r[14]){
@@ -113,7 +116,7 @@ function card(r){
   if(v(r[7]))h+=`<dt>الإدارة</dt><dd>${esc(v(r[7]))}</dd>`;
   if(v(r[8]))h+=`<dt>القسم</dt><dd>${esc(v(r[8]))}</dd>`;
   h+=`<dt>بيان ديسمبر</dt><dd>${v(r[13])==='نعم'?'وارد':'غير وارد'}</dd>`;
- } else {const x=fx[0];h+=`<dt>نوع السجل</dt><dd>${esc(v(x[1])||'—')}</dd><dt>حالة الملف</dt><dd>${esc(v(x[2])||'—')}</dd>`}
+ }
  h+=`</dl>`;
  if(v(r[9]))h+=`<div class="warn">${esc(v(r[9]))}</div>`;
  h+=`<div class="src">وُجد في: ${esc(srcs.join('، ')||'—')}</div></div>`;return h}
